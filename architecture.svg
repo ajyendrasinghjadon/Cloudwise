@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="Arial, sans-serif">
+  <rect width="1200" height="680" fill="#f4f8fc"/>
+  <text x="600" y="52" text-anchor="middle" font-size="34" font-weight="bold" fill="#14365f">CloudWise Architecture</text>
+  <text x="600" y="84" text-anchor="middle" font-size="17" fill="#5b6b7c">ABES Cloud Hackathon 2026 · Problem 2 · Ajyendra Singh Jadon · Roll 2500320100116</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#1d4e89"/>
+    </marker>
+  </defs>
+
+  <!-- User -->
+  <rect x="40" y="250" width="210" height="150" rx="16" fill="#ffffff" stroke="#1d4e89" stroke-width="3"/>
+  <text x="145" y="300" text-anchor="middle" font-size="24" font-weight="bold" fill="#14365f">👤 User</text>
+  <text x="145" y="334" text-anchor="middle" font-size="16" fill="#1c2733">Browser / phone</text>
+  <text x="145" y="360" text-anchor="middle" font-size="14" fill="#5b6b7c">fills workload form</text>
+
+  <!-- Frontend -->
+  <rect x="340" y="150" width="250" height="150" rx="16" fill="#eaf2fb" stroke="#1d4e89" stroke-width="3"/>
+  <text x="465" y="198" text-anchor="middle" font-size="22" font-weight="bold" fill="#14365f">Frontend (PaaS)</text>
+  <text x="465" y="230" text-anchor="middle" font-size="16" fill="#1c2733">public/ HTML · CSS · JS</text>
+  <text x="465" y="256" text-anchor="middle" font-size="16" fill="#1c2733">hosted on Vercel</text>
+  <text x="465" y="282" text-anchor="middle" font-size="14" fill="#5b6b7c">form · charts · comparison</text>
+
+  <!-- Backend -->
+  <rect x="680" y="150" width="270" height="150" rx="16" fill="#eaf2fb" stroke="#1d4e89" stroke-width="3"/>
+  <text x="815" y="198" text-anchor="middle" font-size="22" font-weight="bold" fill="#14365f">Backend API (PaaS)</text>
+  <text x="815" y="230" text-anchor="middle" font-size="16" fill="#1c2733">Vercel serverless · api/</text>
+  <text x="815" y="256" text-anchor="middle" font-size="15" fill="#1c2733">POST /api/estimate · GET /health</text>
+  <text x="815" y="282" text-anchor="middle" font-size="14" fill="#5b6b7c">engine + config: lib/cloudwise.js</text>
+
+  <!-- Database -->
+  <rect x="680" y="400" width="270" height="150" rx="16" fill="#e6f4ec" stroke="#137547" stroke-width="3"/>
+  <text x="815" y="448" text-anchor="middle" font-size="22" font-weight="bold" fill="#0d4d2e">Database (DBaaS)</text>
+  <text x="815" y="480" text-anchor="middle" font-size="16" fill="#1c2733">Neon Postgres free tier</text>
+  <text x="815" y="506" text-anchor="middle" font-size="15" fill="#1c2733">saved scenarios /scenario/{id}</text>
+  <text x="815" y="532" text-anchor="middle" font-size="13" fill="#5b6b7c">DATABASE_URL env var only · fallback links if absent</text>
+
+  <!-- GitHub -->
+  <rect x="340" y="400" width="250" height="150" rx="16" fill="#ffffff" stroke="#5b6b7c" stroke-width="3"/>
+  <text x="465" y="448" text-anchor="middle" font-size="22" font-weight="bold" fill="#14365f">GitHub (SaaS)</text>
+  <text x="465" y="480" text-anchor="middle" font-size="16" fill="#1c2733">public repository</text>
+  <text x="465" y="506" text-anchor="middle" font-size="15" fill="#1c2733">own-account commits</text>
+  <text x="465" y="532" text-anchor="middle" font-size="14" fill="#5b6b7c">auto-deploys to Vercel</text>
+
+  <!-- Arrows -->
+  <line x1="250" y1="300" x2="335" y2="240" stroke="#1d4e89" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="292" y="252" text-anchor="middle" font-size="14" fill="#1d4e89">HTTPS</text>
+  <line x1="590" y1="225" x2="675" y2="225" stroke="#1d4e89" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="632" y="210" text-anchor="middle" font-size="13" fill="#1d4e89">JSON</text>
+  <line x1="815" y1="300" x2="815" y2="395" stroke="#137547" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="905" y="352" text-anchor="middle" font-size="13" fill="#137547">SQL over HTTPS</text>
+  <line x1="560" y1="400" x2="700" y2="305" stroke="#5b6b7c" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+  <text x="590" y="345" text-anchor="middle" font-size="13" fill="#5b6b7c">deploy</text>
+
+  <text x="600" y="625" text-anchor="middle" font-size="15" fill="#5b6b7c">Stateless app: nothing important lives in server memory or disk. No secrets in code — DATABASE_URL lives only in Vercel environment variables.</text>
+</svg>

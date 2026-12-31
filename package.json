@@ -1,0 +1,1 @@
+{"dependencies":{"@neondatabase/serverless":"^1.0.0"},"description":"CloudWise - ABES Cloud Hackathon 2026, Problem 2: cloud service-model and cost advisor","engines":{"node":">=18"},"name":"cloudwise","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

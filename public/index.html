@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudWise — Cloud service-model &amp; cost advisor</title>
+<meta name="description" content="CloudWise recommends IaaS, PaaS or SaaS and public, private, hybrid or community cloud, compares monthly costs, and simulates elastic scaling over 24 hours.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="badge">ABES Cloud Hackathon 2026 · Problem 2 · CloudWise</p>
+    <h1>☁️ CloudWise</h1>
+    <p class="tagline">Tell us about your startup's workload. CloudWise recommends the right
+      cloud service model and deployment model, compares the monthly cost of every option,
+      and simulates elastic scaling over a 24-hour traffic curve.</p>
+    <p class="hero-meta">All prices use the fictional ABES Cloud rate card — simulated costs, nothing is really charged.
+      Parameters: 70% target utilisation · minimum 1 instance · 1-hour scale-up delay.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Bonus: plain-English fill (rule-based, no AI API key) -->
+  <section class="card no-print" id="plain-english">
+    <h2>✍️ Describe it in plain English <span class="bonus">bonus</span></h2>
+    <p>Type a sentence and we fill the form for you. Example:
+      <em>“Food delivery app with 800 users, 200 GB storage, 500 GB data out every month.”</em></p>
+    <div class="row">
+      <input type="text" id="plainText" placeholder="e.g. College ERP, 2000 users, data must stay on campus, 300 GB storage">
+      <button type="button" id="plainFillBtn" class="btn secondary">Fill the form</button>
+    </div>
+    <p class="hint" id="plainHint"></p>
+  </section>
+
+  <!-- 1. Workload form -->
+  <section class="card" id="form-section">
+    <h2>1 · Your workload</h2>
+    <form id="workloadForm">
+      <div class="grid">
+        <label>Scenario name
+          <input type="text" id="name" value="My startup" maxlength="80">
+        </label>
+        <label>Number of users
+          <input type="number" id="users" value="500" min="0" step="1" required>
+        </label>
+        <label>Storage (GB)
+          <input type="number" id="storageGb" value="100" min="0" step="any" required>
+        </label>
+        <label>Data transfer out (GB / month)
+          <input type="number" id="dataOutGb" value="200" min="0" step="any" required>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>24-hour traffic curve (requests per second, hour 0–23)</legend>
+        <div class="row wrap-row no-print">
+          <span>Start from a template:</span>
+          <button type="button" class="btn chip" data-template="collegeErp">🎓 College ERP</button>
+          <button type="button" class="btn chip" data-template="foodDelivery">🍔 Food delivery</button>
+          <button type="button" class="btn chip" data-template="ecommerce">🛒 E-commerce sale day</button>
+          <button type="button" class="btn chip" data-template="steadyOffice">🏢 Steady office app</button>
+        </div>
+        <textarea id="traffic" rows="3" spellcheck="false"
+          aria-label="24 traffic values, requests per second"></textarea>
+        <p class="hint" id="trafficHint"></p>
+      </fieldset>
+
+      <div class="checks">
+        <label><input type="checkbox" id="osControl"> I need OS-level control (install my own software / custom OS settings)</label>
+        <label><input type="checkbox" id="dataOnCampus"> Data must stay on campus</label>
+        <label><input type="checkbox" id="readyMadeAvailable"> A ready-made software for this already exists</label>
+        <label><input type="checkbox" id="sharedByManyOrgs"> Shared by multiple colleges / organisations</label>
+      </div>
+
+      <div class="row wrap-row no-print">
+        <button type="submit" class="btn primary big">Get recommendation &amp; costs →</button>
+        <button type="button" id="saveBtn" class="btn secondary">💾 Save scenario &amp; get shareable link</button>
+        <button type="button" id="printBtn" class="btn secondary">🖨️ Export report as PDF</button>
+      </div>
+      <p class="hint" id="saveHint"></p>
+      <p class="error" id="formError" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- Results -->
+  <section id="results" hidden>
+    <section class="card highlight">
+      <h2>2 · Recommendation</h2>
+      <div class="recommendation">
+        <div class="rec-box"><span class="rec-label">Service model</span><strong id="recService">–</strong></div>
+        <div class="rec-plus">+</div>
+        <div class="rec-box"><span class="rec-label">Deployment model</span><strong id="recDeployment">–</strong></div>
+      </div>
+      <ul id="recReasons" class="reasons"></ul>
+    </section>
+
+    <section class="card">
+      <h2>3 · Monthly cost comparison <span class="sub">(30-day month, ABES Cloud rate card)</span></h2>
+      <div class="table-scroll">
+        <table id="costTable">
+          <thead>
+            <tr><th>Option</th><th>How it is calculated</th><th class="num">Compute</th>
+                <th class="num">Storage</th><th class="num">Transfer out</th><th class="num">Total / month</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">Storage ₹2/GB-month and transfer out ₹5/GB are added to IaaS, reserved IaaS and PaaS.
+        SaaS and on-premise include them (shown as ₹0 · included). On-demand IaaS and reserved IaaS
+        automatically use the cheapest VM size. Reserved = peak instances fixed for all 720 hours at 40% off.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · Elasticity simulator <span class="sub">(24 hours)</span></h2>
+      <p id="elasticSummary"></p>
+      <canvas id="elasticChart" width="960" height="340" aria-label="Chart of instances needed each hour versus fixed peak provisioning"></canvas>
+      <div class="legend">
+        <span><i class="swatch bar"></i> Instances needed (elastic)</span>
+        <span><i class="swatch line"></i> Fixed provisioning for the peak</span>
+        <span><i class="swatch breach"></i> SLA breach hour (scale-up delay)</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span>Over-provisioning waste</span><strong id="wasteStat">–</strong></div>
+        <div class="stat"><span>Money saved by scaling</span><strong id="savedStat">–</strong></div>
+        <div class="stat"><span>Peak instances</span><strong id="peakStat">–</strong></div>
+      </div>
+      <h3>SLA breach hours (1-hour scale-up delay)</h3>
+      <p class="hint">A new instance serves traffic only from the next hour, so when traffic jumps,
+        the instances available that hour are the ones needed in the previous hour.</p>
+      <ul id="breachList" class="breaches"></ul>
+    </section>
+
+    <section class="card">
+      <h2>5 · Bonus: mixed plan &amp; break-even</h2>
+      <div class="grid two">
+        <div>
+          <h3>Mixed plan (reserved base + on-demand peaks)</h3>
+          <p id="mixedSummary"></p>
+        </div>
+        <div>
+          <h3>Break-even: on-premise vs cheapest cloud</h3>
+          <p id="breakEvenSummary"></p>
+          <canvas id="breakEvenChart" width="460" height="240" aria-label="Cumulative cost chart, on-premise versus cheapest cloud"></canvas>
+          <div class="legend">
+            <span><i class="swatch cloud-line"></i> Cheapest cloud (cumulative)</span>
+            <span><i class="swatch onprem-line"></i> On-premise (cumulative)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- How we decide -->
+  <section class="card" id="how-we-decide">
+    <h2>🧭 How we decide</h2>
+    <p>Every recommendation rule, in the exact order the engine checks them
+      (code: <code>lib/cloudwise.js</code> — all parameters and prices live in that one config file).</p>
+    <h3>Service model (IaaS / PaaS / SaaS)</h3>
+    <ol>
+      <li><strong>OS-level control needed → IaaS.</strong> Only IaaS gives you the virtual machine and operating system.</li>
+      <li>Else, <strong>ready-made software exists and data need not stay on campus → SaaS.</strong> Just subscribe per user.</li>
+      <li>Else → <strong>PaaS.</strong> You deploy your own app; the platform manages servers and scaling.</li>
+    </ol>
+    <h3>Deployment model (public / private / hybrid / community)</h3>
+    <ol>
+      <li><strong>Data on campus + large workload</strong> (peak ≥ 400 req/s or ≥ 1,000 users) → <strong>Hybrid</strong>: sensitive data on campus, public cloud for peaks.</li>
+      <li><strong>Data on campus + small workload → Private</strong> cloud on campus.</li>
+      <li>Else, <strong>shared by multiple colleges/organisations → Community</strong> cloud.</li>
+      <li>Else → <strong>Public</strong> cloud: cheapest and most elastic.</li>
+    </ol>
+    <h3>Cost &amp; scaling maths</h3>
+    <ul>
+      <li>Instances needed in an hour = <code>ceil(requests per second ÷ (instance capacity × 70%))</code>, never below 1.</li>
+      <li>Elastic options pay only for instance-hours actually used across the 24-hour curve × 30 days (measured service, pay-as-you-go).</li>
+      <li>Reserved IaaS pays for peak instances for all 720 hours at 40% off — good for steady load, wasteful for spiky load.</li>
+      <li>Mixed plan tries every reserved base count from 0 to the peak and keeps the cheapest mix.</li>
+      <li>Break-even compares cumulative on-premise cost (₹2,40,000 per server upfront + ₹3,000/month) with the cheapest cloud bill, up to 60 months.</li>
+    </ul>
+  </section>
+
+  <!-- Saved scenarios + comparison -->
+  <section class="card no-print" id="saved-section">
+    <h2>💾 Saved scenarios</h2>
+    <p>Save a scenario to get a shareable link like <code>/scenario/{id}</code>.
+      Scenarios are stored in the cloud database (Neon Postgres).</p>
+    <div id="savedList" class="saved-list"><p class="hint">No saved scenarios yet — fill the form and press “Save scenario”.</p></div>
+
+    <h3>Compare any two saved scenarios</h3>
+    <div class="row wrap-row">
+      <select id="compareA" aria-label="First scenario to compare"></select>
+      <span>vs</span>
+      <select id="compareB" aria-label="Second scenario to compare"></select>
+      <button type="button" id="compareBtn" class="btn secondary">Compare side by side</button>
+    </div>
+    <div class="table-scroll"><table id="compareTable"></table></div>
+  </section>
+
+  <!-- API -->
+  <section class="card" id="api-section">
+    <h2>🔌 REST API</h2>
+    <p><code>POST /api/estimate</code> takes the workload as JSON and returns the full breakdown
+      (recommendation, all five costs, elasticity, mixed plan, break-even). Full example in the README.</p>
+    <pre>{
+  "users": 500,
+  "traffic": [15,8,5,3,3,5,15,35,60,80,120,220,320,260,140,90,110,180,300,380,340,220,110,45],
+  "storageGb": 100, "dataOutGb": 200,
+  "osControl": false, "dataOnCampus": false,
+  "readyMadeAvailable": false, "sharedByManyOrgs": false
+}</pre>
+    <p>Health check: <code>GET /health</code> · Saved scenarios: <code>POST /api/scenarios</code>, <code>GET /api/scenarios?id={id}</code></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>CloudWise · ABES Cloud Hackathon 2026 · Problem 2 · Ajyendra Singh Jadon · Roll 2500320100116</p>
+    <p>Simulated costs from the fictional ABES Cloud rate card. Concepts: on-demand self-service, elasticity,
+      measured service, pay-as-you-go, IaaS/PaaS/SaaS, public/private/hybrid/community deployment.</p>
+  </div>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
